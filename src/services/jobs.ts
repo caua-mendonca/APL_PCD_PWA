@@ -1,4 +1,4 @@
-import api from './api';
+import { apiClient } from './api';
 
 // Tipos para vagas
 export interface Vaga {
@@ -37,14 +37,14 @@ export interface VagaUpdateRequest {
 export const jobsService = {
   // Criar vaga (requer autenticação de empresa)
   createVaga: async (empresaId: string, data: VagaCreateRequest): Promise<{ message: string }> => {
-    const response = await api.post(`/createVaga/${empresaId}`, data);
+    const response = await apiClient.post(`/create/vaga/${empresaId}`, data);
     return response.data;
   },
 
   // Listar todas as vagas (requer autenticação de empresa)
   getAllVagas: async (): Promise<Vaga[]> => {
     try {
-      const response = await api.get('/getVagas');
+      const response = await apiClient.get('/getVagas');
       // Verificar se a resposta tem a estrutura esperada
       if (Array.isArray(response.data)) {
         return response.data;
@@ -69,7 +69,7 @@ export const jobsService = {
   // Buscar vaga por ID (requer autenticação de empresa)
   getVagaById: async (id: string): Promise<Vaga> => {
     try {
-      const response = await api.get(`/getVagasById/${id}`);
+      const response = await apiClient.get(`/getVagasById/${id}`);
       // Verificar se a resposta tem a estrutura esperada
       if (response.data && typeof response.data === 'object') {
         return response.data;
@@ -91,20 +91,20 @@ export const jobsService = {
 
   // Atualizar vaga (requer autenticação de empresa)
   updateVaga: async (id: string, data: VagaUpdateRequest): Promise<{ message: string }> => {
-    const response = await api.put(`/updateVaga/${id}`, data);
+    const response = await apiClient.put(`/updateVaga/${id}`, data);
     return response.data;
   },
 
   // Deletar vaga (requer autenticação de empresa)
   deleteVaga: async (id: string): Promise<{ message: string }> => {
-    const response = await api.delete(`/deleteVaga/${id}`);
+    const response = await apiClient.delete(`/deleteVaga/${id}`);
     return response.data;
   },
 
   // Listar vagas do candidato (requer autenticação de candidato)
   getVagasByCandidato: async (candidatoId: string): Promise<Vaga[]> => {
     try {
-      const response = await api.get(`/getVagasByCandidato/${candidatoId}`);
+      const response = await apiClient.get(`/getVagasByCandidato/${candidatoId}`);
       // Verificar se a resposta tem a estrutura esperada
       if (Array.isArray(response.data)) {
         return response.data;
@@ -124,5 +124,11 @@ export const jobsService = {
       console.error('Erro ao buscar vagas do candidato:', error);
       throw error;
     }
+  },
+
+  // Registrar candidatura em vaga
+  registerVaga: async (vagaId: string, candidatoId: string): Promise<{ message: string }> => {
+    const response = await apiClient.post(`/register/vaga/${vagaId}`, { candidato_id: candidatoId });
+    return response.data;
   }
 };

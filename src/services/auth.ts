@@ -1,4 +1,4 @@
-import api from './api';
+import { apiClient } from './api';
 import { validateCandidatoData, validateEmpresaData, sanitizeString, sanitizeEmail, sanitizePhone, sanitizeCPF, sanitizeCNPJ } from '@/utils/validation';
 
 // Tipos para autenticação
@@ -48,23 +48,21 @@ export interface EmpresaSignupRequest {
 
 // Serviços de autenticação
 export const authService = {
-  // Login de candidato - NOTA: Esta rota não está na documentação fornecida
-  // Vou manter por compatibilidade, mas pode precisar ser implementada no backend
+  // Login de candidato
   loginCandidato: async (data: LoginRequest): Promise<LoginResponse> => {
-    const response = await api.post('/loginCandidato', data);
+    const response = await apiClient.post<LoginResponse>('/login/candidato', data);
     return response.data;
   },
 
-  // Login de empresa - NOTA: Esta rota não está na documentação fornecida
-  // Vou manter por compatibilidade, mas pode precisar ser implementada no backend
+  // Login de empresa
   loginEmpresa: async (data: LoginRequest): Promise<LoginResponse> => {
-    const response = await api.post('/loginEmpresa', data);
+    const response = await apiClient.post<LoginResponse>('/login/empresa', data);
     return response.data;
   },
 
   // Login de administrador
   loginAdmin: async (data: LoginRequest): Promise<LoginResponse> => {
-    const response = await api.post('/loginAdmin', data);
+    const response = await apiClient.post<LoginResponse>('/login/administrador', data);
     return response.data;
   },
 
@@ -94,7 +92,7 @@ export const authService = {
       acessbilidade: data.acessbilidade
     };
 
-    const response = await api.post('/createCanditado', sanitizedData);
+    const response = await apiClient.post<{ message: string }>('/create/candidato', sanitizedData);
     return response.data;
   },
 
@@ -119,7 +117,7 @@ export const authService = {
       acessibilidade: data.acessibilidade
     };
 
-    const response = await api.post('/createContratante', sanitizedData);
+    const response = await apiClient.post<{ message: string }>('/create/contratante', sanitizedData);
     return response.data;
   },
 
@@ -144,5 +142,11 @@ export const authService = {
   saveAuthData: (token: string, user: unknown) => {
     localStorage.setItem('authToken', token);
     localStorage.setItem('userData', JSON.stringify(user));
+  },
+
+  // Mudar senha
+  changePassword: async (id: string, data: { senha_atual: string; nova_senha: string; confirme_senha: string }): Promise<{ message: string }> => {
+    const response = await apiClient.post<{ message: string }>(`/mudarSenha/${id}`, data);
+    return response.data;
   }
 };

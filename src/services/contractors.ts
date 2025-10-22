@@ -1,4 +1,4 @@
-import api from './api';
+import { apiClient } from './api';
 
 // Tipos para contratantes conforme documentação
 export interface Contratante {
@@ -50,14 +50,14 @@ export interface Colaborador {
 export const contractorsService = {
   // Criar contratante (não requer autenticação)
   createContratante: async (data: ContratanteCreateRequest): Promise<{ message: string }> => {
-    const response = await api.post('/createContratante', data);
+    const response = await apiClient.post('/createContratante', data);
     return response.data;
   },
 
   // Listar contratantes (requer autenticação de empresa)
   getAllContratantes: async (): Promise<Contratante[]> => {
     try {
-      const response = await api.get('/getContratante');
+      const response = await apiClient.get('/getContratante');
       // Verificar se a resposta tem a estrutura esperada
       if (Array.isArray(response.data)) {
         return response.data;
@@ -82,7 +82,7 @@ export const contractorsService = {
   // Buscar contratante por ID (requer autenticação de empresa)
   getContratanteById: async (id: string): Promise<Contratante> => {
     try {
-      const response = await api.get(`/getContratanteById/${id}`);
+      const response = await apiClient.get(`/getContratanteById/${id}`);
       // Verificar se a resposta tem a estrutura esperada
       if (response.data && typeof response.data === 'object') {
         return response.data;
@@ -104,26 +104,26 @@ export const contractorsService = {
 
   // Atualizar contratante (requer autenticação de empresa)
   updateContratante: async (id: string, data: ContratanteUpdateRequest): Promise<{ message: string }> => {
-    const response = await api.put(`/updateContratante/${id}`, data);
+    const response = await apiClient.put(`/updateContratante/${id}`, data);
     return response.data;
   },
 
   // Deletar contratante (requer autenticação de empresa)
   deleteContratante: async (id: string): Promise<{ message: string }> => {
-    const response = await api.delete(`/deleteContratante/${id}`);
+    const response = await apiClient.delete(`/deleteContratante/${id}`);
     return response.data;
   },
 
   // Criar colaborador (requer autenticação de empresa)
   createColaborador: async (empresaId: string, data: ColaboradorCreateRequest): Promise<{ message: string }> => {
-    const response = await api.post(`/createColaborador/${empresaId}`, data);
+    const response = await apiClient.post(`/createColaborador/${empresaId}`, data);
     return response.data;
   },
 
   // Listar colaboradores da empresa (requer autenticação de empresa)
   getColaboradores: async (empresaId: string): Promise<Colaborador[]> => {
     try {
-      const response = await api.get(`/getColaborador/${empresaId}`);
+      const response = await apiClient.get(`/getColaborador/${empresaId}`);
       // Verificar se a resposta tem a estrutura esperada
       if (Array.isArray(response.data)) {
         return response.data;

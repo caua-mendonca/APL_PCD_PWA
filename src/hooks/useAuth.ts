@@ -1,36 +1,38 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { authService, LoginRequest, CandidatoSignupRequest, EmpresaSignupRequest } from '@/services';
 
-interface ApiError {
-  response?: {
-    status?: number;
-    data?: {
-      message?: string;
-    };
-  };
-  message?: string;
-}
-
-interface User {
+// Tipos para o usuário
+export interface User {
   id: string;
   name?: string;
   nome_fantasia?: string;
   email: string;
+  type?: 'candidato' | 'empresa' | 'admin';
 }
 
-interface AuthState {
+// Tipos para o estado de autenticação
+export interface AuthState {
   isAuthenticated: boolean;
   user: User | null;
   loading: boolean;
 }
 
-export const useAuth = () => {
+// Tipos para resultado de operações
+export interface AuthResult {
+  success: boolean;
+  data?: any;
+  error?: string;
+}
+
+// Hook refatorado de autenticação
+export function useAuth() {
   const [authState, setAuthState] = useState<AuthState>({
     isAuthenticated: false,
     user: null,
     loading: true
   });
 
+  // Verificar autenticação inicial
   useEffect(() => {
     const checkAuth = () => {
       const isAuth = authService.isAuthenticated();
@@ -46,144 +48,130 @@ export const useAuth = () => {
     checkAuth();
   }, []);
 
-  const loginCandidato = async (data: LoginRequest) => {
+  // Função auxiliar para tratar erros de API
+  const handleApiError = useCallback((error: any): AuthResult => {
+    if (error.response?.status === 429) {
+      return { 
+        success: false, 
+        error: 'Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.' 
+      };
+    }
+    
+    return { 
+      success: false, 
+      error: error.response?.data?.message || error.message || 'Erro desconhecido' 
+    };
+  }, []);
+
+  // Login de candidato
+  const loginCandidato = useCallback(async (data: LoginRequest): Promise<AuthResult> => {
     try {
       const response = await authService.loginCandidato(data);
       authService.saveAuthData(response.token, response.user);
       
       setAuthState({
         isAuthenticated: true,
-        user: response.user,
+        user: { ...response.user, type: 'candidato' },
         loading: false
       });
       
       return { success: true, data: response };
-    } catch (error: unknown) {
-      const apiError = error as ApiError;
-      // Tratamento específico para rate limiting
-      if (apiError.response?.status === 429) {
-        return { 
-          success: false, 
-          error: 'Muitas tentativas de login. Aguarde alguns minutos antes de tentar novamente.' 
-        };
-      }
-      return { 
-        success: false, 
-        error: apiError.response?.data?.message || 'Erro ao fazer login' 
-      };
+    } catch (error) {
+      return handleApiError(error);
     }
-  };
+  }, [handleApiError]);
 
-  const loginEmpresa = async (data: LoginRequest) => {
+  // Login de empresa
+  const loginEmpresa = useCallback(async (data: LoginRequest): Promise<AuthResult> => {
     try {
       const response = await authService.loginEmpresa(data);
       authService.saveAuthData(response.token, response.user);
       
       setAuthState({
         isAuthenticated: true,
-        user: response.user,
+        user: { ...response.user, type: 'empresa' },
         loading: false
       });
       
       return { success: true, data: response };
-    } catch (error: unknown) {
-      const apiError = error as ApiError;
-      // Tratamento específico para rate limiting
-      if (apiError.response?.status === 429) {
-        return { 
-          success: false, 
-          error: 'Muitas tentativas de login. Aguarde alguns minutos antes de tentar novamente.' 
-        };
-      }
-      return { 
-        success: false, 
-        error: apiError.response?.data?.message || 'Erro ao fazer login' 
-      };
+    } catch (error) {
+      return handleApiError(error);
     }
-  };
+  }, [handleApiError]);
 
-  const loginAdmin = async (data: LoginRequest) => {
+  // Login de admin
+  const loginAdmin = useCallback(async (data: LoginRequest): Promise<AuthResult> => {
     try {
       const response = await authService.loginAdmin(data);
       authService.saveAuthData(response.token, response.user);
       
       setAuthState({
         isAuthenticated: true,
-        user: response.user,
+        user: { ...response.user, type: 'admin' },
         loading: false
       });
       
       return { success: true, data: response };
-    } catch (error: unknown) {
-      const apiError = error as ApiError;
-      // Tratamento específico para rate limiting
-      if (apiError.response?.status === 429) {
-        return { 
-          success: false, 
-          error: 'Muitas tentativas de login. Aguarde alguns minutos antes de tentar novamente.' 
-        };
-      }
-      return { 
-        success: false, 
-        error: apiError.response?.data?.message || 'Erro ao fazer login' 
-      };
+    } catch (error) {
+      return handleApiError(error);
     }
-  };
+  }, [handleApiError]);
 
-  const signupCandidato = async (data: CandidatoSignupRequest) => {
+  // Cadastro de candidato
+  const signupCandidato = useCallback(async (data: CandidatoSignupRequest): Promise<AuthResult> => {
     try {
       const response = await authService.createCandidato(data);
       return { success: true, data: response };
-    } catch (error: unknown) {
-      // Tratamento específico para diferentes tipos de erro
-      const apiError = error as ApiError;
-      if (apiError.message) {
-        return { success: false, error: apiError.message };
-      }
-      if (apiError.response?.status === 500) {
-        return { success: false, error: 'Erro interno do servidor. Verifique os dados e tente novamente.' };
-      }
-      if (apiError.response?.status === 400) {
-        return { success: false, error: 'Dados inválidos. Verifique as informações fornecidas.' };
-      }
-      return { 
-        success: false, 
-        error: apiError.response?.data?.message || 'Erro ao criar conta' 
-      };
+    } catch (error) {
+      return handleApiError(error);
     }
-  };
+  }, [handleApiError]);
 
-  const signupEmpresa = async (data: EmpresaSignupRequest) => {
+  // Cadastro de empresa
+  const signupEmpresa = useCallback(async (data: EmpresaSignupRequest): Promise<AuthResult> => {
     try {
       const response = await authService.createEmpresa(data);
       return { success: true, data: response };
-    } catch (error: unknown) {
-      // Tratamento específico para diferentes tipos de erro
-      const apiError = error as ApiError;
-      if (apiError.message) {
-        return { success: false, error: apiError.message };
-      }
-      if (apiError.response?.status === 500) {
-        return { success: false, error: 'Erro interno do servidor. Verifique os dados e tente novamente.' };
-      }
-      if (apiError.response?.status === 400) {
-        return { success: false, error: 'Dados inválidos. Verifique as informações fornecidas.' };
-      }
-      return { 
-        success: false, 
-        error: apiError.response?.data?.message || 'Erro ao criar conta' 
-      };
+    } catch (error) {
+      return handleApiError(error);
     }
-  };
+  }, [handleApiError]);
 
-  const logout = () => {
+  // Logout
+  const logout = useCallback(() => {
     authService.logout();
     setAuthState({
       isAuthenticated: false,
       user: null,
       loading: false
     });
-  };
+  }, []);
+
+  // Verificar tipo de usuário
+  const getUserType = useCallback((): 'candidato' | 'empresa' | 'admin' | null => {
+    if (!authState.user) return null;
+    
+    if (authState.user.name && !authState.user.nome_fantasia) return 'candidato';
+    if (authState.user.nome_fantasia && !authState.user.name) return 'empresa';
+    if (authState.user.type === 'admin') return 'admin';
+    
+    return null;
+  }, [authState.user]);
+
+  // Verificar se é candidato
+  const isCandidato = useCallback((): boolean => {
+    return getUserType() === 'candidato';
+  }, [getUserType]);
+
+  // Verificar se é empresa
+  const isEmpresa = useCallback((): boolean => {
+    return getUserType() === 'empresa';
+  }, [getUserType]);
+
+  // Verificar se é admin
+  const isAdmin = useCallback((): boolean => {
+    return getUserType() === 'admin';
+  }, [getUserType]);
 
   return {
     ...authState,
@@ -192,6 +180,10 @@ export const useAuth = () => {
     loginAdmin,
     signupCandidato,
     signupEmpresa,
-    logout
+    logout,
+    getUserType,
+    isCandidato,
+    isEmpresa,
+    isAdmin
   };
-};
+}

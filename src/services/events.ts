@@ -1,4 +1,4 @@
-import api from './api';
+import { apiClient } from './api';
 
 // Tipos para eventos conforme documentação
 export interface Evento {
@@ -53,14 +53,14 @@ export interface EventoDeleteResponse {
 export const eventsService = {
   // Criar evento (requer autenticação de empresa)
   createEvento: async (calendarioId: string, data: EventoCreateRequest): Promise<EventoResponse> => {
-    const response = await api.post(`/createEvento/${calendarioId}`, data);
+    const response = await apiClient.post(`/createEvento/${calendarioId}`, data);
     return response.data;
   },
 
   // Listar eventos (requer autenticação de empresa)
   getEventos: async (calendarioId: string): Promise<EventosListResponse> => {
     try {
-      const response = await api.get(`/getEvento/${calendarioId}`);
+      const response = await apiClient.get(`/getEvento/${calendarioId}`);
       return response.data;
     } catch (error) {
       console.error('Erro ao buscar eventos:', error);
@@ -70,7 +70,7 @@ export const eventsService = {
 
   // Deletar evento (requer autenticação de empresa)
   deleteEvento: async (eventoId: string): Promise<EventoDeleteResponse> => {
-    const response = await api.delete(`/deleteEvento/${eventoId}`);
+    const response = await apiClient.delete(`/deleteEvento/${eventoId}`);
     return response.data;
   }
 };

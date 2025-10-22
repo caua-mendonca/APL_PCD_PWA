@@ -1,4 +1,4 @@
-import api from './api';
+import { apiClient, ApiResponse } from './api';
 
 // Tipos para empresas/contratantes
 export interface Contratante {
@@ -9,6 +9,18 @@ export interface Contratante {
   cnpj: string;
   telefone: string;
   status: boolean;
+}
+
+export interface ContratanteCreateRequest {
+  trade_name: string;
+  company_name: string;
+  email: string;
+  confirm_email: string;
+  password: string;
+  confirm_password: string;
+  cnpj: string;
+  phone: string;
+  accessibility: string;
 }
 
 export interface ContratanteUpdateRequest {
@@ -34,41 +46,108 @@ export interface ColaboradorCreateRequest {
   setor: string;
 }
 
-// Serviços de empresas
-export const companiesService = {
-  // Listar todos os contratantes (requer autenticação de empresa)
-  getAllContratantes: async (): Promise<Contratante[]> => {
-    const response = await api.get('/getContratante');
-    return response.data.message;
-  },
+// Serviço refatorado de empresas
+export class CompaniesService {
+  private readonly basePath = '/empresas';
 
-  // Buscar contratante por ID (requer autenticação de empresa)
-  getContratanteById: async (id: string): Promise<Contratante> => {
-    const response = await api.get(`/getContratanteById/${id}`);
-    return response.data;
-  },
+  // Listar todos os contratantes
+  async getAllContratantes(): Promise<Contratante[]> {
+    try {
+      const response = await apiClient.get<Contratante[]>(`${this.basePath}/get`);
+      return this.extractData(response);
+    } catch (error) {
+      console.error('Erro ao buscar contratantes:', error);
+      throw error;
+    }
+  }
 
-  // Atualizar contratante (requer autenticação de empresa)
-  updateContratante: async (id: string, data: ContratanteUpdateRequest): Promise<{ message: string }> => {
-    const response = await api.put(`/updateContratante/${id}`, data);
-    return response.data;
-  },
+  // Buscar contratante por ID
+  async getContratanteById(id: string): Promise<Contratante> {
+    try {
+      const response = await apiClient.get<Contratante>(`${this.basePath}/get/${id}`);
+      return this.extractData(response);
+    } catch (error) {
+      console.error('Erro ao buscar contratante por ID:', error);
+      throw error;
+    }
+  }
 
-  // Deletar contratante (requer autenticação de empresa)
-  deleteContratante: async (id: string): Promise<{ message: string }> => {
-    const response = await api.delete(`/deleteContratante/${id}`);
-    return response.data;
-  },
+  // Atualizar contratante
+  async updateContratante(id: string, data: ContratanteUpdateRequest): Promise<ApiResponse> {
+    try {
+      return await apiClient.put(`${this.basePath}/update/${id}`, data);
+    } catch (error) {
+      console.error('Erro ao atualizar contratante:', error);
+      throw error;
+    }
+  }
 
-  // Criar colaborador (requer autenticação de empresa)
-  createColaborador: async (empresaId: string, data: ColaboradorCreateRequest): Promise<{ message: string }> => {
-    const response = await api.post(`/createColaborador/${empresaId}`, data);
-    return response.data;
-  },
+  // Deletar contratante
+  async deleteContratante(id: string): Promise<ApiResponse> {
+    try {
+      return await apiClient.delete(`${this.basePath}/delete/${id}`);
+    } catch (error) {
+      console.error('Erro ao deletar contratante:', error);
+      throw error;
+    }
+  }
 
-  // Listar colaboradores da empresa (requer autenticação de empresa)
-  getColaboradores: async (empresaId: string): Promise<Colaborador[]> => {
-    const response = await api.get(`/getColaborador/${empresaId}`);
+  // Listar colaboradores da empresa
+  async getColaboradores(empresaId: string): Promise<Colaborador[]> {
+    try {
+      const response = await apiClient.get<Colaborador[]>(`${this.basePath}/colaboradores/${empresaId}`);
+      return this.extractData(response);
+    } catch (error) {
+      console.error('Erro ao buscar colaboradores:', error);
+      throw error;
+    }
+  }
+
+  // Função específica conforme solicitado
+  async postCompany(data: ContratanteCreateRequest): Promise<ApiResponse> {
+    try {
+      return await apiClient.post('/create/contratante', data);
+    } catch (error) {
+      console.error('Erro ao criar empresa:', error);
+      throw error;
+    }
+  }
+
+  // Criar colaborador
+  async createColaborador(empresaId: string, data: ColaboradorCreateRequest): Promise<ApiResponse> {
+    try {
+      return await apiClient.post(`/create/colaborador/${empresaId}`, data);
+    } catch (error) {
+      console.error('Erro ao criar colaborador:', error);
+      throw error;
+    }
+  }
+
+  // Método auxiliar para extrair dados da resposta
+  private extractData<T>(response: ApiResponse<T>): T {
+    if (Array.isArray(response.data)) {
+      return response.data;
+    }
+    if (response.data && typeof response.data === 'object') {
+      return response.data;
+    }
+    // Verificar se response.data tem propriedades message ou data
+    if (response.data && typeof response.data === 'object' && 'message' in response.data) {
+      const dataWithMessage = response.data as { message: unknown };
+      if (Array.isArray(dataWithMessage.message)) {
+        return dataWithMessage.message as T;
+      }
+    }
+    if (response.data && typeof response.data === 'object' && 'data' in response.data) {
+      const dataWithData = response.data as { data: unknown };
+      if (Array.isArray(dataWithData.data)) {
+        return dataWithData.data as T;
+      }
+    }
+    console.warn('Estrutura de resposta inesperada:', response);
     return response.data;
   }
-};
+}
+
+// Instância singleton
+export const companiesService = new CompaniesService();

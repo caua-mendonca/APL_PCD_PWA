@@ -6,10 +6,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ColorblindModeProvider } from "@/hooks/use-colorblind-mode";
 import { AccessibilityProvider } from "@/hooks/use-accessibility";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import ApiIntegrationExample from "@/components/ApiIntegrationExample";
-import VagasDebug from "@/components/VagasDebug";
-import FormularioRefatorado from "@/components/FormularioRefatorado";
-import ApiTest from "@/components/ApiTest";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import LoginAdmin from "./pages/LoginAdmin";
@@ -60,10 +56,6 @@ const App = () => (
                 } 
               />
               <Route path="/politicas-termos" element={<PoliticasTermos />} />
-              <Route path="/api-test" element={<ApiIntegrationExample />} />
-              <Route path="/vagas-debug" element={<VagasDebug />} />
-              <Route path="/formulario-refatorado" element={<FormularioRefatorado />} />
-              <Route path="/api-test-simple" element={<ApiTest />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

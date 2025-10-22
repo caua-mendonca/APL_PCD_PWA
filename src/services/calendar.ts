@@ -1,4 +1,4 @@
-import api from './api';
+import { apiClient } from './api';
 
 // Tipos para calendários conforme documentação
 export interface Calendario {
@@ -33,14 +33,14 @@ export interface CalendarioGetResponse {
 export const calendarService = {
   // Criar calendário (requer autenticação de empresa)
   createCalendario: async (empresaId: string): Promise<CalendarioCreateResponse> => {
-    const response = await api.post(`/createCalendario/${empresaId}`);
+    const response = await apiClient.post(`/createCalendario/${empresaId}`);
     return response.data;
   },
 
   // Buscar calendário (não requer autenticação)
   getCalendario: async (empresaId: string): Promise<CalendarioGetResponse> => {
     try {
-      const response = await api.get(`/getCalendario/${empresaId}`);
+      const response = await apiClient.get(`/getCalendario/${empresaId}`);
       return response.data;
     } catch (error) {
       console.error('Erro ao buscar calendário:', error);

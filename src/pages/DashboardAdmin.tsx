@@ -9,11 +9,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Shield, Users, Eye, Ear, Accessibility, Plus, LogOut, Lock, Bug } from "lucide-react";
+import { Shield, Users, Eye, Ear, Accessibility, Plus, LogOut, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DebugPanel } from "@/components/DebugPanel";
 
 // Schemas para os formulários
 const deficienciaSchema = z.object({
@@ -41,7 +40,7 @@ const changePasswordSchema = z.object({
 });
 
 const DashboardAdmin = () => {
-  const [activeForm, setActiveForm] = useState<'deficiencia' | 'barreira' | 'acessibilidade' | 'debug'>('deficiencia');
+  const [activeForm, setActiveForm] = useState<'deficiencia' | 'barreira' | 'acessibilidade'>('deficiencia');
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
   // Forms
@@ -182,14 +181,6 @@ const DashboardAdmin = () => {
                 >
                   <Plus className="w-4 h-4 mr-2" />
                   Acessibilidade
-                </Button>
-                <Button
-                  variant={activeForm === 'debug' ? 'default' : 'ghost'}
-                  className="w-full justify-start"
-                  onClick={() => setActiveForm('debug')}
-                >
-                  <Bug className="w-4 h-4 mr-2" />
-                  Debug API
                 </Button>
               </CardContent>
             </Card>
@@ -431,10 +422,6 @@ const DashboardAdmin = () => {
               </Card>
             )}
 
-            {/* Painel de Debug */}
-            {activeForm === 'debug' && (
-              <DebugPanel />
-            )}
           </div>
         </div>
       </div>
